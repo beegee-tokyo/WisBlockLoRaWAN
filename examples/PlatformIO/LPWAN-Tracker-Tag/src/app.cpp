@@ -70,6 +70,12 @@ volatile uint16_t g_task_event_type = 0;
 /** Timer to wakeup task frequently and send message */
 TimerHandle_t g_task_wakeup_timer;
 
+/** Flag to include Service request into next uplink */
+bool service_request = false;
+
+/** Flag to include Emergency request into next uplink */
+bool emergency_request = false;
+
 /**
  * @brief Arduino setup function
  *
@@ -273,10 +279,29 @@ void loop(void)
 				}
 			}
 
-			// Send only the battery level over LoRaWAN
+			if (service_request)
+			{
+				g_solution_data.addDigitalInput(LPP_AUDIO_ALARM, 255);
+			}
+			else
+			{
+				g_solution_data.addDigitalInput(LPP_AUDIO_ALARM, 0);
+			}
+
+			if (emergency_request)
+			{
+				g_solution_data.addDigitalInput(LPP_AUDIO_TYPE, 255);
+			}
+			else
+			{
+				g_solution_data.addDigitalInput(LPP_AUDIO_TYPE, 0);
+			}
+
+			// Send status over LoRaWAN
 			if (lora.sendLoRaWAN(1, g_solution_data.getBuffer(), g_solution_data.getSize()))
 			{
 				MYLOG("APP", "Packet enqueued");
+				tx_active = true;
 			}
 			else
 			{
@@ -351,15 +376,34 @@ void loop(void)
 			Serial.printf("Packetsize %d\n", g_solution_data.getSize());
 #endif
 
-				// Send only the battery level over LoRaWAN
-				if (lora.sendLoRaWAN(1, g_solution_data.getBuffer(), g_solution_data.getSize()))
-				{
-					MYLOG("APP", "Packet enqueued");
-				}
-				else
-				{
-					MYLOGE("APP", "loRaWAN send failed");
-				}
+			if (service_request)
+			{
+				g_solution_data.addDigitalInput(LPP_AUDIO_ALARM, 255);
+			}
+			else
+			{
+				g_solution_data.addDigitalInput(LPP_AUDIO_ALARM, 0);
+			}
+
+			if (emergency_request)
+			{
+				g_solution_data.addDigitalInput(LPP_AUDIO_TYPE, 255);
+			}
+			else
+			{
+				g_solution_data.addDigitalInput(LPP_AUDIO_TYPE, 0);
+			}
+
+			// Send status over LoRaWAN
+			if (lora.sendLoRaWAN(1, g_solution_data.getBuffer(), g_solution_data.getSize()))
+			{
+				MYLOG("APP", "Packet enqueued");
+				tx_active = true;
+			}
+			else
+			{
+				MYLOGE("APP", "loRaWAN send failed");
+			}
 			g_solution_data.reset();
 		}
 
@@ -392,6 +436,10 @@ void loop(void)
 		if ((g_task_event_type & LORA_DATA) == LORA_DATA)
 		{
 			taskEventClear(N_LORA_DATA);
+			// Clear service and emergency requests
+			service_request = false;
+			emergency_request = false;
+			
 			MYLOG("LOOP", "RX %u bytes on port %u, RSSI %d SNR %d", rx_buffered.length, rx_buffered.port, rx_buffered.rssi, rx_buffered.snr);
 #if MY_DEBUG > 0
 			Serial.print("RX: ");
@@ -421,68 +469,12 @@ void loop(void)
 			switch (g_clicks)
 			{
 			case 255: // Long Push ==> Emergency
-				while (tx_active)
-				{
-					digitalWrite(LED_GREEN, HIGH);
-					digitalWrite(LED_BLUE, LOW);
-					delay(1000);
-					digitalWrite(LED_GREEN, LOW);
-					digitalWrite(LED_BLUE, HIGH);
-					delay(1000);
-				}
-				g_solution_data.reset();
-				if (has_last_location)
-				{
-					getLastPosition();
-				}
-				g_solution_data.addDigitalInput(LPP_AUDIO_ALARM, 255);
+				emergency_request = true;
 				MYLOG("APP", "Send Emergency alert");
-				// Send only the battery level over LoRaWAN
-				if (lora.sendLoRaWAN(10, g_solution_data.getBuffer(), g_solution_data.getSize()))
-				{
-					MYLOG("APP", "Packet enqueued");
-				}
-				else
-				{
-					MYLOGE("APP", "LoRaWAN send failed");
-				}
-				g_solution_data.reset();
 				break;
 			case 3: // 3 clicks ==> request service
-				while (tx_active)
-				{
-					digitalWrite(LED_GREEN, HIGH);
-					digitalWrite(LED_BLUE, LOW);
-					delay(1000);
-					digitalWrite(LED_GREEN, LOW);
-					digitalWrite(LED_BLUE, HIGH);
-					delay(1000);
-				}
-				g_solution_data.reset();
-				if (has_last_location)
-				{
-					getLastPosition();
-				}
-				g_solution_data.addDigitalInput(LPP_AUDIO_ALARM, 128);
+				service_request = true;
 				MYLOG("APP", "Send service request");
-				if (current_mode == WISBLOCK_MODE_LORAWAN)
-				{
-					// Send only the battery level over LoRaWAN
-					if (lora.sendLoRaWAN(5, g_solution_data.getBuffer(), g_solution_data.getSize()))
-					{
-						MYLOG("APP", "Packet enqueued");
-					}
-					else
-					{
-						MYLOGE("APP", "LoRaWAN send failed");
-					}
-				}
-				else
-				{
-					// Send only the battery level over LoRa
-					lora.sendP2P(g_solution_data.getBuffer(), g_solution_data.getSize());
-				}
-				g_solution_data.reset();
 				break;
 			}
 		}
