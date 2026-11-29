@@ -182,6 +182,10 @@ This example is converted from the ArduinoIDE based example LoRaP2PPingPong to b
 ### BM-LoRa-P2P-Mesh
 A simple P2P Mesh implementation.
 
+### LPWAN-Tracker-Tag
+This application is a proof of concept to use the WisMesh Tag hardware without the Meshtastic firmware.    
+It is using the [WisBlockLoRaWAN](https://github.com/beegee-tokyo/WisBlockLoRaWAN) library and implements functions for the GNSS location chip AT6558R-5N32, the acceleration sensor LIS2DH-12 to detect motion and the integrated buzzer and button for a simple UI.      
+
 ## Arduino IDE / PlatformIO usage of the library
 
 The library builds in the Arduino IDE / arduino-cli as well as in PlatformIO. Install it into your `libraries` folder (or from the ZIP) and select a WisBlock board (RAK4631, RAK3112/RAK3312). 
