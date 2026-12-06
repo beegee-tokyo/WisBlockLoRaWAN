@@ -3,8 +3,9 @@ Unified LoRaWAN (Class A/B/C) and LoRa P2P library for RAKwireless WisBlock boar
 
 Release Notes
 
-Dec 06, 2026 Improve flash storage for nRF52
+Dec 06, 2026 V1.1.0 Improve flash storage for nRF52
 - Change usage of filesystem to direct flash write/read, keeps old implementation with filesystem as option
+- When first time switching between direct flash write/read and internal file system, it requires to setup the device freshly.
 
 Nov 24, 2026 V1.0.6 Add LA915 region
 - New region LA915 (Latin America 915 MHz, unofficial plan used by Everynet and others): `WISBLOCK_REGION_LA915` (14), RUI3 band 12 (`AT+BAND=12`, `setRegion(WISBLOCK_RUI3_BAND_LA915)`). Before, band 12 was refused.
