@@ -21,12 +21,11 @@
 
 void WisBlockLoRaWAN::begin()
 {
-	// Must run before anything touches flash - on nRF52 this calls
-	// InternalFS.begin(), which mounts LittleFS. Calling File read/write
-	// before this (e.g. from wisblockConfigLoad() below) operates on an
-	// unmounted filesystem context and crashes with a LittleFS internal
-	// assertion ("block < lfs->cfg->block_count") rather than failing
-	// gracefully.
+	// Must run before anything touches flash - on nRF52 this mounts the
+	// raw flash store (or InternalFS/LittleFS with WISBLOCK_FLASH_USE_LITTLEFS).
+	// With LittleFS, File read/write before this operates on an unmounted
+	// file system context and crashes with a LittleFS internal assertion
+	// ("block < lfs->cfg->block_count") rather than failing gracefully.
 	WisBlockLoRaFlash::init();
 
 	configFromFlash = wisblockConfigLoad(config); // falls back to factory defaults internally, see hasValidConfig()

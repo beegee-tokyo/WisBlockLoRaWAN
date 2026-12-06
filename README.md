@@ -177,7 +177,10 @@ This can be used as a simple template for a LoRaWAN application. It provides all
 This is a sensor application designed from the BM-LoRaWAN-Template by adding the handlers for a RAK1901 Temperature and Humidity sensor module.
 
 ### LoRaP2PPingPong-PIO
-This example is converted from the ArduinoIDE based example LoRaP2PPingPong to be build with PlatformIO
+Simple Ping-Pong appliation to test LoRa P2P in subGHz frequencies
+
+### LoRaP2PPingPong2G4
+Simple Ping-Pong appliation to test LoRa P2P in subGHz frequencies. Works only with RAK13702 WisBlock LoRa module with LR2021 and RAK3401 WisBlock Core module.
 
 ### BM-LoRa-P2P-Mesh
 A simple P2P Mesh implementation.
